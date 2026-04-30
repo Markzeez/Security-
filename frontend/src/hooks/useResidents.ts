@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { residentsApi, Resident, Pagination } from '../api';
+import { residentsApi, type Resident, type Pagination } from '../api';
 
 interface UseResidentsParams {
   page?: number;
