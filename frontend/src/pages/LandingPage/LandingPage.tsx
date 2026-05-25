@@ -48,9 +48,13 @@ const LandingPage = () => {
           <div className="relative hidden lg:block">
             
             {/* Floating card */}
-            <div className="absolute -bottom-6 -left-6 card p-5 w-52">
-            <img src="" alt="logo" />
-            </div>
+           <div className="hidden lg:block rounded-3xl overflow-hidden shadow-xl">
+            <img
+              src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80"
+              alt="Community"
+              className="w-full h-80 object-cover"
+            />
+          </div>
           </div>
         </div>
       </section>

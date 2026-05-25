@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useAuthStore } from '../store/store';
+import { type ApiResponse } from '../api';
 
 interface UseAuthReturn {
-  admin: ReturnType<typeof useAuthStore>['admin'];
-  token: ReturnType<typeof useAuthStore>['token'];
+  admin: { username: string; role: string } | null;
+  token: string | null;
   isLoading: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;

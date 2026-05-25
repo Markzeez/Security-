@@ -35,10 +35,10 @@ function Feature() {
           </div>
         
     {/* ── Registration CTA section ── */}
-      <section id="register" className="py-8 bg-[var(--surface)]">
+      <section id="register" className="py-8 bg-(--surface)">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <p className="text-xs font-bold text-[var(--primary)] uppercase tracking-widest mb-2">Pay Security Levy Seamlessly</p>
-          <h2 className="text-4xl font-bold text-[var(--on-background)] mb-2" style={{ fontFamily: 'Manrope, sans-serif', letterSpacing: '-0.02em' }}>
+          <p className="text-xs font-bold text-primary uppercase tracking-widest mb-2">Pay Security Levy Seamlessly</p>
+          <h2 className="text-4xl font-bold text-(--on-background) mb-2" style={{ fontFamily: 'Manrope, sans-serif', letterSpacing: '-0.02em' }}>
             Start protecting your community today
           </h2>
           <p className="text-(--on-surface-variant) text-lg mb-5 max-w-xl mx-auto">
@@ -62,10 +62,10 @@ function Feature() {
                 <div className="w-12 h-12 rounded-2xl bg-(--primary-fixed) flex items-center justify-center mb-6">
                   <Icon size={22} className="text-primary" />
                 </div>
-                <h3 className="text-xl font-bold text-[var(--on-background)] mb-3" style={{ fontFamily: 'Manrope, sans-serif' }}>
+                <h3 className="text-xl font-bold text-(--on-background) mb-3" style={{ fontFamily: 'Manrope, sans-serif' }}>
                   {title}
                 </h3>
-                <p className="text-[var(--on-surface-variant)] text-sm leading-relaxed">{description}</p>
+                <p className="text-(--on-surface-variant) text-sm leading-relaxed">{description}</p>
               </div>
             ))}
           </div>
