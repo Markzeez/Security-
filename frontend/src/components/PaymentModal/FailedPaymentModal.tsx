@@ -1,4 +1,5 @@
 import { XCircle, X, RotateCcw, HeadphonesIcon } from 'lucide-react';
+import React from 'react';
 
 interface FailedPaymentModalProps {
   transactionId?: string;
@@ -14,7 +15,7 @@ const FailedPaymentModal = ({ transactionId, reason, onClose, onRetry }: FailedP
       <button 
         onClick={onClose} 
         title="Close"
-        className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[var(--surface-low)] flex items-center justify-center"
+        className="absolute top-4 right-4 w-8 h-8 rounded-full bg-(--surface-low) flex items-center justify-center"
       >
         <X size={16} />
       </button>
@@ -22,16 +23,16 @@ const FailedPaymentModal = ({ transactionId, reason, onClose, onRetry }: FailedP
         <XCircle size={40} className="text-red-600" />
       </div>
       <p className="text-xs font-semibold text-red-500 uppercase tracking-wider mb-1">Transaction Failed</p>
-      <h3 className="text-2xl font-bold text-[var(--on-background)] mb-2" style={{ fontFamily: 'Manrope, sans-serif' }}>
+      <h3 className="text-2xl font-bold text-(--on-background) mb-2" >
         Payment Unsuccessful
       </h3>
-      <p className="text-sm text-[var(--on-surface-variant)] mb-4">
+      <p className="text-sm text-(--on-surface-variant) mb-4">
         {reason || 'Your payment could not be processed. Please check your details and try again.'}
       </p>
       {transactionId && (
-        <div className="bg-[var(--surface-low)] rounded-xl p-4 mb-6">
-          <p className="text-xs text-[var(--on-surface-variant)]">Reference</p>
-          <p className="text-sm font-bold text-[var(--on-surface)] font-mono mt-1">{transactionId}</p>
+        <div className="bg-(--surface-low) rounded-xl p-4 mb-6">
+          <p className="text-xs text-(--on-surface-variant)">Reference</p>
+          <p className="text-sm font-bold text-(--on-surface) font-mono mt-1">{transactionId}</p>
         </div>
       )}
       <div className="space-y-3">

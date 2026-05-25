@@ -1,3 +1,4 @@
+import React from 'react';
 import { cn } from '../../lib/utils';
 
 interface LoadingSpinnerProps {
@@ -14,11 +15,11 @@ const LoadingSpinner = ({ size = 'md', className, text }: LoadingSpinnerProps) =
       <div
         className={cn(
           sizes[size],
-          'rounded-full border-2 border-[var(--primary-fixed)] border-t-[var(--primary)] animate-spin'
+          'rounded-full border-2 border-(--primary-fixed) border-t-primary animate-spin'
         )}
       />
       {text && (
-        <p className="text-sm text-[var(--on-surface-variant)] font-medium" style={{ fontFamily: 'Manrope, sans-serif' }}>
+        <p className="text-sm text-(--on-surface-variant) font-medium">
           {text}
         </p>
       )}
@@ -27,7 +28,7 @@ const LoadingSpinner = ({ size = 'md', className, text }: LoadingSpinnerProps) =
 };
 
 export const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-[var(--surface)]">
+  <div className="min-h-screen flex items-center justify-center bg-(--surface)">
     <LoadingSpinner size="lg" text="Loading SecureSanctuary..." />
   </div>
 );

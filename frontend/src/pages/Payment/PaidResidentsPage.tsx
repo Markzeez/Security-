@@ -2,14 +2,13 @@ import { useState, useEffect } from 'react';
 import { Search, Users, CheckCircle2, RefreshCw } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
-import Navbar from '../components/layout/Navbar';
-import Footer from '../components/layout/Footer';
-import Pagination from '../components/ui/Pagination';
-import StatusChip from '../components/ui/StatusChip';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
-import { residentsApi, type Resident } from '../api';
-import { formatDate, formatCurrency } from '../lib/utils';
-import { usePagination } from '../hooks/usePagination';
+import Pagination from '../../components/ui/Pagination';
+import StatusChip from '../../components/ui/Pagination';
+import LoadingSpinner from '../../components/ui/Pagination';
+import { residentsApi, Resident } from '../../api';
+import { formatDate, formatCurrency } from '../../lib/utils';
+import { usePagination } from '../../hooks/usePagination';
+import React from 'react';
 
 const PaidResidentsPage = () => {
   const [residents, setResidents] = useState<Resident[]>([]);
@@ -21,30 +20,15 @@ const PaidResidentsPage = () => {
   const { page, setPage, resetPage } = usePagination();
 
   useEffect(() => {
-    const controller = new AbortController();
-    
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        const { data } = await residentsApi.getPaid(page, 10, search);
-        if (!controller.signal.aborted) {
-          setResidents(data.data);
-          setTotal(data.pagination?.total || 0);
-          setTotalPages(data.pagination?.totalPages || 1);
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          toast.error('Failed to load residents');
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    fetchData();
-    return () => controller.abort();
+    setIsLoading(true);
+    residentsApi.getPaid(page, 10, search)
+      .then(({ data }) => {
+        setResidents(data.data);
+        setTotal(data.pagination?.total || 0);
+        setTotalPages(data.pagination?.totalPages || 1);
+      })
+      .catch(() => toast.error('Failed to load residents'))
+      .finally(() => setIsLoading(false));
   }, [page, search]);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -55,7 +39,6 @@ const PaidResidentsPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface)]">
-      <Navbar />
       <main className="flex-1 max-w-7xl mx-auto w-full px-6 py-12">
         {/* Header */}
         <div className="mb-10">
@@ -165,7 +148,7 @@ const PaidResidentsPage = () => {
           )}
         </div>
       </main>
-      <Footer />
+
     </div>
   );
 };

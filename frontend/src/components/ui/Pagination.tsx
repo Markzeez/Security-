@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import React from 'react';
 
 interface PaginationProps {
   page: number;
@@ -22,9 +23,9 @@ const Pagination = ({ page, totalPages, total, limit, onPageChange }: Pagination
 
   return (
     <div className="flex items-center justify-between px-2 py-3">
-      <p className="text-sm text-[var(--on-surface-variant)]">
-        Showing <span className="font-semibold text-[var(--on-surface)]">{start}–{end}</span> of{' '}
-        <span className="font-semibold text-[var(--on-surface)]">{total}</span> results
+      <p className="text-sm text-(--on-surface-variant)">
+        Showing <span className="font-semibold text-(--on-surface)">{start}–{end}</span> of{' '}
+        <span className="font-semibold text-(--on-surface)">{total}</span> results
       </p>
 
       <div className="flex items-center gap-1">
@@ -34,8 +35,8 @@ const Pagination = ({ page, totalPages, total, limit, onPageChange }: Pagination
           className={cn(
             'w-9 h-9 rounded-xl flex items-center justify-center transition-all',
             page === 1
-              ? 'opacity-30 cursor-not-allowed text-[var(--on-surface-variant)]'
-              : 'hover:bg-[var(--surface-low)] text-[var(--on-surface)]'
+              ? 'opacity-30 cursor-not-allowed text-(--on-surface-variant)'
+              : 'hover:bg-(--surface-low) text-(--on-surface)'
           )}
         >
           <ChevronLeft size={16} />
@@ -48,8 +49,8 @@ const Pagination = ({ page, totalPages, total, limit, onPageChange }: Pagination
             className={cn(
               'w-9 h-9 rounded-xl text-sm font-semibold transition-all',
               p === page
-                ? 'bg-[var(--primary)] text-white shadow-md'
-                : 'hover:bg-[var(--surface-low)] text-[var(--on-surface-variant)]'
+                ? 'bg-primary text-white shadow-md'
+                : 'hover:bg-(--surface-low) text-(--on-surface-variant)'
             )}
             style={{ fontFamily: 'Manrope, sans-serif' }}
           >
@@ -63,8 +64,8 @@ const Pagination = ({ page, totalPages, total, limit, onPageChange }: Pagination
           className={cn(
             'w-9 h-9 rounded-xl flex items-center justify-center transition-all',
             page === totalPages
-              ? 'opacity-30 cursor-not-allowed text-[var(--on-surface-variant)]'
-              : 'hover:bg-[var(--surface-low)] text-[var(--on-surface)]'
+              ? 'opacity-30 cursor-not-allowed text-(--on-surface-variant)'
+              : 'hover:bg-(--surface-low) text-(--on-surface)'
           )}
         >
           <ChevronRight size={16} />

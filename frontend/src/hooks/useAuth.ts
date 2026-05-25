@@ -1,14 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
-import { authApi } from '../api';
-
-interface Admin {
-  username: string;
-  role: string;
-}
+import { useEffect } from 'react';
+import { useAuthStore } from '../store/store';
 
 interface UseAuthReturn {
-  admin: Admin | null;
-  token: string | null;
+  admin: ReturnType<typeof useAuthStore>['admin'];
+  token: ReturnType<typeof useAuthStore>['token'];
   isLoading: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
@@ -16,40 +11,19 @@ interface UseAuthReturn {
 }
 
 export const useAuth = (): UseAuthReturn => {
-  const [admin, setAdmin] = useState<Admin | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const admin = useAuthStore((state) => state.admin);
+  const token = useAuthStore((state) => state.token);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const login = useAuthStore((state) => state.login);
+  const logout = useAuthStore((state) => state.logout);
+  const sessionRestored = useAuthStore((state) => state.sessionRestored);
+  const restoreSession = useAuthStore((state) => state.restoreSession);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_data');
-    setAdmin(null);
-    setToken(null);
-  }, []);
-
-  // Restore session on mount
   useEffect(() => {
-    const savedToken = localStorage.getItem('admin_token');
-    const savedAdmin = localStorage.getItem('admin_data');
-
-    if (savedToken && savedAdmin) {
-      setToken(savedToken);
-      setAdmin(JSON.parse(savedAdmin));
-
-      authApi.verify().catch(() => logout());
+    if (!sessionRestored) {
+      restoreSession();
     }
-    setIsLoading(false);
-  }, [logout]);
-
-  const login = async (username: string, password: string) => {
-    const { data } = await authApi.login(username, password);
-    const { token: newToken, admin: adminData } = data.data;
-
-    localStorage.setItem('admin_token', newToken);
-    localStorage.setItem('admin_data', JSON.stringify(adminData));
-    setToken(newToken);
-    setAdmin(adminData);
-  };
+  }, [restoreSession, sessionRestored]);
 
   return {
     admin,

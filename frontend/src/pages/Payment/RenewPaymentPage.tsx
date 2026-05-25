@@ -1,17 +1,31 @@
 import { useState, useRef } from 'react';
 import {
-  Search, RefreshCw, MapPin, Users, CheckCircle2,
+  Search, RefreshCw, MapPin, Home, CheckCircle2,
   Clock, AlertCircle, ChevronRight, ArrowLeft, History, Loader2,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
-import Navbar from '../components/layout/Navbar';
-import Footer from '../components/layout/Footer';
-import PaymentModal from '../components/payment/PaymentModal';
-import StatusChip from '../components/ui/StatusChip';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
-import { residentsApi, type Resident, type Payment } from '../api';
-import { formatCurrency, formatDate, calculateFee } from '../lib/utils';
+
+import PaymentModal from '../../components/PaymentModal/PaymentModal';
+import StatusChip from '../../components/ui/StatusChip';
+import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import { residentsApi, Resident, Payment, OCCUPANT_TYPE_LABELS } from '../../api';
+import { formatCurrency, formatDate } from '../../lib/utils';
+import React from 'react';
+
+// Monthly rates per occupant type (must match backend OCCUPANT_RATES)
+const OCCUPANT_MONTHLY_RATES: Record<string, number> = {
+  single_room:      1000,
+  mini_flat:        2000,
+  duplex:           5000,
+  two_bedroom_flat: 3000,
+  other:            1500,
+};
+
+function calcNextAmount(r: Resident): number {
+  const monthly = OCCUPANT_MONTHLY_RATES[r.occupantType] ?? 1000;
+  return r.paymentType === 'yearly' ? monthly * 12 : monthly;
+}
 
 /* ─── helpers ─────────────────────────────────────────────────────────────── */
 const isOverdue = (r: Resident) => {
@@ -39,7 +53,8 @@ const ResidentCard = ({
   onSelect,
 }: { resident: Resident; onSelect: (r: Resident) => void }) => {
   const badge = renewalBadge(resident);
-  const nextAmount = formatCurrency(calculateFee(resident.tenantCount, resident.paymentType));
+  const nextAmount = formatCurrency(calcNextAmount(resident));
+  const occupantLabel = OCCUPANT_TYPE_LABELS[resident.occupantType] ?? resident.occupantType;
 
   return (
     <div className="card p-6 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
@@ -47,8 +62,7 @@ const ResidentCard = ({
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <h3 className="text-base font-bold text-[var(--on-background)] truncate"
-              style={{ fontFamily: 'Manrope, sans-serif' }}>{resident.fullName}</h3>
+            <h3 className="text-base font-bold text-[var(--on-background)] truncate">{resident.fullName}</h3>
             {badge && (
               <span className={`chip text-xs ${badge.color}`}>{badge.label}</span>
             )}
@@ -64,8 +78,8 @@ const ResidentCard = ({
           <span className="truncate">{resident.propertyAddress}</span>
         </div>
         <div className="flex items-center gap-2 text-sm text-[var(--on-surface-variant)]">
-          <Users size={14} className="shrink-0 text-[var(--primary)]" />
-          <span>{resident.tenantCount} tenant{resident.tenantCount > 1 ? 's' : ''}</span>
+          <Home size={14} className="shrink-0 text-[var(--primary)]" />
+          <span>{occupantLabel}</span>
           <span className="text-[var(--outline-variant)]">·</span>
           <span className="capitalize">{resident.paymentType}</span>
         </div>
@@ -211,7 +225,7 @@ const RenewPaymentPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface)]">
-      <Navbar />
+    
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-6 py-12">
 
@@ -354,7 +368,7 @@ const RenewPaymentPage = () => {
                               { label: 'Property Address', value: selected.propertyAddress, icon: MapPin },
                               { label: 'CDA Area', value: selected.communityDevelopmentArea, icon: MapPin },
                               { label: 'LGA', value: selected.localGovernmentArea, icon: MapPin },
-                              { label: 'Tenants', value: `${selected.tenantCount} occupant${selected.tenantCount > 1 ? 's' : ''}`, icon: Users },
+                              { label: 'Occupant Type', value: OCCUPANT_TYPE_LABELS[selected.occupantType] ?? selected.occupantType, icon: Home },
                               { label: 'Last Paid', value: selected.lastPaymentDate ? formatDate(selected.lastPaymentDate) : 'Never', icon: CheckCircle2 },
                               { label: 'Next Due', value: selected.nextPaymentDue ? formatDate(selected.nextPaymentDue) : '—', icon: Clock },
                             ].map(({ label, value, icon: Icon }) => (
@@ -390,7 +404,7 @@ const RenewPaymentPage = () => {
                             <RefreshCw size={18} /> Renew Security Levy
                           </button>
                           <p className="text-center text-xs text-[var(--on-surface-variant)] mt-2">
-                            Next period amount: <strong>{formatCurrency(calculateFee(selected.tenantCount, selected.paymentType))}</strong>
+                            Next period amount: <strong>{formatCurrency(calcNextAmount(selected))}</strong>
                           </p>
                         </div>
                       </div>
@@ -436,7 +450,7 @@ const RenewPaymentPage = () => {
         )}
       </main>
 
-      <Footer />
+  
 
       {/* Payment Modal */}
       {showPayment && selected && (

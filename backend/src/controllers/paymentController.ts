@@ -23,11 +23,18 @@ const getMonnifyToken = async (): Promise<string> => {
   return response.data.responseBody.accessToken;
 };
 
-// Calculate fee based on tenant count and payment type
-const calculateFee = (tenantCount: number, paymentType: 'monthly' | 'yearly'): number => {
-  const monthlyRatePerTenant = 1000; // NGN 1,000 per tenant per month
-  const monthly = tenantCount * monthlyRatePerTenant;
-  return paymentType === 'yearly' ? monthly * 12 * 0.9 : monthly; // 10% discount for yearly
+// Calculate fee based on occupant type and payment type
+const OCCUPANT_RATES: Record<string, number> = {
+  single_room:      1000,
+  mini_flat:        2000,
+  duplex:           5000,
+  two_bedroom_flat: 3000,
+  other:            1500,
+};
+
+const calculateFee = (occupantType: string, paymentType: 'monthly' | 'yearly'): number => {
+  const monthlyRate = OCCUPANT_RATES[occupantType] ?? 1000;
+  return paymentType === 'yearly' ? monthlyRate * 12 : monthlyRate;
 };
 
 // Initialize payment
@@ -41,7 +48,7 @@ export const initializePayment = async (req: Request, res: Response): Promise<vo
       return;
     }
 
-    const amount = calculateFee(resident.tenantCount, paymentType || resident.paymentType);
+    const amount = calculateFee(resident.occupantType, paymentType || resident.paymentType);
     const txRef = `TXN-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
 
     // Create pending payment record

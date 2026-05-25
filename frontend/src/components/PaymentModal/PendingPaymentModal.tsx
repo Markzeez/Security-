@@ -1,4 +1,5 @@
 import { Clock, X, RefreshCw } from 'lucide-react';
+import React from 'react';
 
 interface PendingPaymentModalProps {
   transactionId: string;

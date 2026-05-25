@@ -1,9 +1,24 @@
 import { useState } from 'react';
 import { X, CreditCard, Building2, Shield, Loader2, CheckCircle2, Clock, History } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { paymentsApi, type Resident, type Payment } from '../../api';
-import { formatCurrency, calculateFee, formatDate } from '../../lib/utils';
+import { paymentsApi, type Resident, type Payment, OCCUPANT_TYPE_LABELS } from '../../api';
+import { formatCurrency, formatDate } from '../../lib/utils';
 import { useNavigate } from 'react-router-dom';
+import React from 'react';
+
+// Monthly rates per occupant type (must match backend OCCUPANT_RATES)
+const OCCUPANT_MONTHLY_RATES: Record<string, number> = {
+  single_room:      1000,
+  mini_flat:        2000,
+  duplex:           5000,
+  two_bedroom_flat: 3000,
+  other:            1500,
+};
+
+function calculateAmount(occupantType: string, paymentType: 'monthly' | 'yearly'): number {
+  const monthly = OCCUPANT_MONTHLY_RATES[occupantType] ?? 1000;
+  return paymentType === 'yearly' ? monthly * 12 : monthly;
+}
 
 interface PaymentModalProps {
   resident: Resident;
@@ -24,7 +39,8 @@ const PaymentModal = ({ resident, onClose, paymentHistory = [], isRenewal = fals
   const [transactionId, setTransactionId] = useState('');
   const navigate = useNavigate();
 
-  const amount = calculateFee(resident.tenantCount, paymentType);
+  const amount = calculateAmount(resident.occupantType, paymentType);
+  const occupantLabel = OCCUPANT_TYPE_LABELS[resident.occupantType] ?? resident.occupantType;
 
   // Work out what period they're paying for
   const getNextPeriodLabel = () => {
@@ -98,6 +114,9 @@ const PaymentModal = ({ resident, onClose, paymentHistory = [], isRenewal = fals
                 {isRenewal ? 'Renew Security Levy' : 'Security Levy Payment'}
               </h2>
               <p className="text-sm text-[var(--on-surface-variant)] mt-1 truncate">{resident.propertyAddress}</p>
+              <p className="text-xs text-[var(--on-surface-variant)] mt-0.5">
+                Occupant type: <span className="font-semibold text-[var(--on-surface)]">{occupantLabel}</span>
+              </p>
               {nextPeriodLabel && (
                 <p className="text-xs font-semibold text-[var(--primary)] mt-1">
                   Period: {nextPeriodLabel}
@@ -112,11 +131,11 @@ const PaymentModal = ({ resident, onClose, paymentHistory = [], isRenewal = fals
                 <div>
                   <p className="text-xs font-semibold text-[var(--on-surface-variant)] uppercase tracking-wider">Last Payment</p>
                   <p className="text-sm font-bold text-[var(--on-surface)] mt-0.5" style={{ fontFamily: 'Manrope, sans-serif' }}>
-                    {formatDate(resident.lastPaymentDate)}
+                    {formatDate(new Date(resident.lastPaymentDate))}
                   </p>
                   {resident.nextPaymentDue && (
                     <p className="text-xs text-[var(--on-surface-variant)] mt-0.5">
-                      Next due: <span className="font-semibold text-amber-600">{formatDate(resident.nextPaymentDue)}</span>
+                      Next due: <span className="font-semibold text-amber-600">{formatDate(new Date(resident.nextPaymentDue))}</span>
                     </p>
                   )}
                 </div>
@@ -142,7 +161,7 @@ const PaymentModal = ({ resident, onClose, paymentHistory = [], isRenewal = fals
                   >
                     {type}
                     {type === 'yearly' && (
-                      <span className="ml-1 text-xs text-emerald-600 font-bold">10% off</span>
+                      <span className="ml-1 text-xs text-emerald-600 font-bold">Save 0%</span>
                     )}
                   </button>
                 ))}
@@ -156,8 +175,8 @@ const PaymentModal = ({ resident, onClose, paymentHistory = [], isRenewal = fals
                 {formatCurrency(amount)}
               </p>
               <p className="text-xs opacity-70 mt-1">
-                {resident.tenantCount} tenant{resident.tenantCount > 1 ? 's' : ''} × ₦1,000
-                {paymentType === 'yearly' ? ' × 12 months (10% discount applied)' : '/month'}
+                Security Levy · {occupantLabel}
+                {paymentType === 'yearly' ? ' × 12 months' : '/month'}
               </p>
             </div>
 
@@ -208,7 +227,7 @@ const PaymentModal = ({ resident, onClose, paymentHistory = [], isRenewal = fals
                       <div>
                         <p className="text-xs font-mono text-[var(--primary)]">#{p.transactionId}</p>
                         <p className="text-xs text-[var(--on-surface-variant)]">
-                          {p.paidAt ? formatDate(p.paidAt) : '—'} · {p.paymentType}
+                          {p.paidAt ? formatDate(new Date(p.paidAt)) : '—'} · {p.paymentType}
                         </p>
                       </div>
                       <p className="text-xs font-bold text-emerald-600">{formatCurrency(p.amount)}</p>

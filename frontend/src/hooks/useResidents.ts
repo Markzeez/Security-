@@ -50,7 +50,18 @@ export const useResidents = ({
   }, [page, search, status, cda, paidOnly]);
 
   useEffect(() => {
-    if (autoFetch) fetch();
+    let isMounted = true;
+    if (autoFetch) {
+      const timer = setTimeout(() => {
+        fetch().then(() => {
+          if (!isMounted) return;
+        });
+      }, 0);
+      return () => {
+        isMounted = false;
+        clearTimeout(timer);
+      };
+    }
   }, [fetch, autoFetch]);
 
   return { residents, pagination, isLoading, error, refetch: fetch };

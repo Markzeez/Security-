@@ -99,11 +99,17 @@ export const createResident = async (req: Request, res: Response): Promise<void>
       propertyAddress,
       localGovernmentArea,
       communityDevelopmentArea,
-      tenantCount,
+      occupantType,
       email,
       phone,
       paymentType,
     } = req.body;
+
+    const validOccupantTypes = ['single_room', 'mini_flat', 'duplex', 'two_bedroom_flat', 'other'];
+    if (!occupantType || !validOccupantTypes.includes(occupantType)) {
+      res.status(400).json({ success: false, message: 'Invalid or missing occupant type' });
+      return;
+    }
 
     // Check if resident with same address already exists
     const existing = await Resident.findOne({ propertyAddress, landlordName });
@@ -121,7 +127,7 @@ export const createResident = async (req: Request, res: Response): Promise<void>
       propertyAddress,
       localGovernmentArea,
       communityDevelopmentArea,
-      tenantCount: parseInt(tenantCount),
+      occupantType,
       email,
       phone,
       paymentType: paymentType || 'monthly',

@@ -16,6 +16,16 @@ api.interceptors.request.use((config) => {
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
+export type OccupantType = 'single_room' | 'mini_flat' | 'duplex' | 'two_bedroom_flat' | 'other';
+
+export const OCCUPANT_TYPE_LABELS: Record<OccupantType, string> = {
+  single_room:      'Single Room',
+  mini_flat:        'Mini Flat',
+  duplex:           'Duplex',
+  two_bedroom_flat: 'Two Bedroom Flat',
+  other:            'Other',
+};
+
 export interface Resident {
   _id: string;
   fullName: string;
@@ -23,7 +33,7 @@ export interface Resident {
   propertyAddress: string;
   localGovernmentArea: string;
   communityDevelopmentArea: string;
-  tenantCount: number;
+  occupantType: OccupantType;
   email?: string;
   phone?: string;
   paymentStatus: 'paid' | 'unpaid' | 'pending';
@@ -78,30 +88,13 @@ export interface DashboardStats {
   activePercentage: number;
 }
 
-export interface Payment {
-  _id: string;
-  transactionId: string;
-  residentId: Resident | string;
-  landlordName: string;
-  propertyAddress: string;
-  communityDevelopmentArea: string;
-  amount: number;
-  paymentType: 'monthly' | 'yearly';
-  paymentMethod: 'card' | 'transfer';
-  status: 'paid' | 'unpaid' | 'pending' | 'failed';
-  monnifyReference?: string;
-  monnifyTransactionRef?: string;
-  paidAt?: string;
-  createdAt: string;
-}
-
 export interface ResidentFormData {
   fullName: string;
   landlordName: string;
   propertyAddress: string;
   localGovernmentArea: string;
   communityDevelopmentArea: string;
-  tenantCount: number;
+  occupantType: OccupantType;
   email?: string;
   phone?: string;
   paymentType: 'monthly' | 'yearly';
@@ -121,7 +114,7 @@ export const authApi = {
 
 export const residentsApi = {
   getPaid: (page = 1, limit = 10, search = '') =>
-    api.get<ApiResponse<Resident[]>>(`/residents/paid?page=${page}&limit=${limit}&search=${search}`),
+    api.get<ApiResponse<Resident[]>>(`/residents/paid?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}`),
 
   getAll: (params: { page?: number; limit?: number; search?: string; status?: string; cda?: string }) =>
     api.get<ApiResponse<Resident[]>>('/residents', { params }),

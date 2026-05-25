@@ -25,9 +25,8 @@ app.get('/health', (_, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// 404 handler (ALWAYS LAST)
-app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
+app.use('*', (_, res) => {
+  res.status(404).json({ success: false, message: 'Route not found' });
 });
 
 app.listen(PORT, () => {

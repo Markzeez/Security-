@@ -1,12 +1,14 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
+export type OccupantType = 'single_room' | 'mini_flat' | 'duplex' | 'two_bedroom_flat' | 'other';
+
 export interface IResident extends Document {
   fullName: string;
   landlordName: string;
   propertyAddress: string;
   localGovernmentArea: string;
   communityDevelopmentArea: string;
-  tenantCount: number;
+  occupantType: OccupantType;
   email?: string;
   phone?: string;
   paymentStatus: 'paid' | 'unpaid' | 'pending';
@@ -26,7 +28,11 @@ const ResidentSchema = new Schema<IResident>(
     propertyAddress: { type: String, required: true, trim: true },
     localGovernmentArea: { type: String, required: true, trim: true },
     communityDevelopmentArea: { type: String, required: true, trim: true },
-    tenantCount: { type: Number, required: true, min: 1 },
+    occupantType: {
+      type: String,
+      required: true,
+      enum: ['single_room', 'mini_flat', 'duplex', 'two_bedroom_flat', 'other'],
+    },
     email: { type: String, trim: true, lowercase: true },
     phone: { type: String, trim: true },
     paymentStatus: {
